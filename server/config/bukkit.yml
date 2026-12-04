@@ -1,0 +1,5 @@
+# Copied into /data/bukkit.yml at the first start (COPY_CONFIG_DEST=/data).
+# Paper fills in every other setting with its defaults.
+settings:
+  # No End dimension. The Nether is turned off with ALLOW_NETHER in docker-compose.yml.
+  allow-end: false

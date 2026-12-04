@@ -1,0 +1,31 @@
+# CoolifyBridge configuration.
+# The API token is read only from the COOLIFY_TOKEN environment variable, never from this file.
+
+coolify:
+  # Used when the COOLIFY_URL environment variable is not set. No /api/v1 suffix.
+  url: http://coolify:8080
+
+# How often resources and their status are refreshed, in seconds (minimum 5).
+poll-seconds: 10
+
+cooldowns:
+  # Seconds between two redeploys of the same resource.
+  deploy-seconds: 15
+  # Seconds between two start/stop/restart requests on the same resource.
+  power-seconds: 10
+
+# After a lever is used, it keeps its new position for up to this many seconds while Coolify
+# starts or stops the resource, then it follows the real state again.
+lever-hold-seconds: 120
+
+logs:
+  # Runtime log lines shown in chat by /coolify logs.
+  chat-lines: 15
+  # Runtime log lines fetched for a book (lectern, /coolify book).
+  book-lines: 300
+  # Books keep the last pages only (at most 100).
+  book-max-pages: 50
+
+# On start, set gamerules for a quiet dashboard world in every loaded world: no mob spawning,
+# no weather, no day/night cycle (fixed at noon), no random ticks.
+tune-worlds: true
