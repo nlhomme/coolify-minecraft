@@ -67,7 +67,11 @@ public final class CoolifyBridgePlugin extends JavaPlugin {
 
         if (settings.tuneWorlds()) {
             for (World world : Bukkit.getWorlds()) {
-                tune(world);
+                try {
+                    tune(world);
+                } catch (RuntimeException e) {
+                    getLogger().warning("Cannot tune world " + world.getName() + ": " + e);
+                }
             }
         }
 
