@@ -17,7 +17,8 @@ services:
       - WHITELIST=${WHITELIST:-}
       - MOTD=${MOTD:-Coolify control room}
       - TZ=${TZ:-Europe/Paris}
-      # Copy server/config/bukkit.yml (allow-end: false) into the server directory.
+      # Copy server/config/ into the server directory: bukkit.yml turns the End off,
+      # config/paper-global.yml turns the Nether off.
       - COPY_CONFIG_DEST=/data
       # Small footprint: about 1 vCPU and 2 GB of RAM.
       - INIT_MEMORY=512M
@@ -27,11 +28,10 @@ services:
       - MAX_PLAYERS=${MAX_PLAYERS:-5}
       - ENABLE_RCON=false
       # A flat world: bedrock and one layer of smooth stone, in the empty "the_void" biome.
-      # No Nether, no structures, no mobs, peaceful, creative.
+      # No structures, no mobs, peaceful, creative.
       - LEVEL_TYPE=FLAT
       - 'GENERATOR_SETTINGS={"layers":[{"block":"minecraft:bedrock","height":1},{"block":"minecraft:smooth_stone","height":1}],"biome":"minecraft:the_void"}'
       - GENERATE_STRUCTURES=false
-      - ALLOW_NETHER=false
       - SPAWN_ANIMALS=false
       - SPAWN_MONSTERS=false
       - SPAWN_NPCS=false

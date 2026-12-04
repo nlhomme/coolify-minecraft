@@ -1,0 +1,6 @@
+# Copied into /data/config/paper-global.yml at the first start (COPY_CONFIG_DEST=/data).
+# Paper fills in every other setting with its defaults. It logs a warning that this file has no
+# _version and assumes the latest, which is expected.
+misc:
+  # No Nether dimension. Since Paper 26.x this replaces allow-nether in server.properties.
+  enable-nether: false

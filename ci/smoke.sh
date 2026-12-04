@@ -14,14 +14,14 @@ URL=$(curl -fsSL -H "User-Agent: $UA" "https://fill.papermc.io/v3/projects/paper
 echo "Paper: $URL"
 curl -fsSL -H "User-Agent: $UA" -o "$RUN/paper.jar" "$URL"
 cp "$ROOT/plugin/build/libs/CoolifyBridge.jar" "$RUN/plugins/"
-cp "$ROOT/server/config/bukkit.yml" "$RUN/bukkit.yml"
+# The same as COPY_CONFIG_DEST=/data in the image: server/config/ goes into the server directory.
+cp -r "$ROOT/server/config/." "$RUN/"
 echo "eula=true" > "$RUN/eula.txt"
 # The same world settings as docker-compose.yml.
 cat > "$RUN/server.properties" <<'PROPS'
 level-type=minecraft\:flat
 generator-settings={"layers"\:[{"block"\:"minecraft\:bedrock","height"\:1},{"block"\:"minecraft\:smooth_stone","height"\:1}],"biome"\:"minecraft\:the_void"}
 generate-structures=false
-allow-nether=false
 difficulty=peaceful
 view-distance=4
 simulation-distance=4
@@ -45,7 +45,10 @@ trap 'kill $MOCK 2>/dev/null || true' EXIT
 ) | (cd "$RUN" && COOLIFY_TOKEN=ci-token COOLIFY_URL=http://127.0.0.1:8081 \
       timeout 300 java -Xms512M -Xmx1G -jar paper.jar --nogui) > "$RUN/server.log" 2>&1 || true
 
-echo "----- server log (tail) -----"; tail -n 80 "$RUN/server.log"
+echo "----- server log: plugin lines -----"
+grep -n -A30 -E 'CoolifyBridge|Coolify\]' "$RUN/server.log" | grep -vE '^[0-9]+-\s+at (net\.minecraft|io\.papermc\.paper\.threadedregions|com\.mojang)' | head -n 200
+echo "----- server log: worlds -----"
+grep -E "Preparing level|Preparing start region|minecraft:the_(nether|end)|Done \(" "$RUN/server.log" || true
 echo "----- mock log -----"; cat "$RUN/mock.log"
 
 fail=0
@@ -60,7 +63,7 @@ check "token sent"                'MOCK GET /api/v1/resources auth=ok'          
 if grep -qE 'Error occurred while enabling|Could not load .*CoolifyBridge' "$RUN/server.log"; then
   echo "FAIL: plugin error in the log"; fail=1
 fi
-if [ -d "$RUN/world_nether" ] || [ -d "$RUN/world_the_end" ]; then
-  echo "FAIL: a Nether or End world was created"; fail=1
+if grep -qE "minecraft:the_(nether|end)" "$RUN/server.log"; then
+  echo "FAIL: the Nether or the End was loaded"; fail=1
 fi
 exit $fail
