@@ -1,0 +1,31 @@
+name: CoolifyBridge
+version: '${version}'
+main: io.github.nlhomme.coolifymc.plugin.CoolifyBridgePlugin
+api-version: '26.3'
+description: See and control Coolify resources from Minecraft.
+commands:
+  coolify:
+    description: See and control Coolify resources.
+    usage: /coolify help
+    aliases: [cf]
+permissions:
+  coolify.view:
+    description: List resources and deployments, use status signs.
+    default: op
+  coolify.logs:
+    description: Read deployment and runtime logs. Logs can contain secrets.
+    default: op
+  coolify.deploy:
+    description: Redeploy resources (buttons, /coolify deploy).
+    default: op
+  coolify.power:
+    description: Start, stop and restart resources (levers, /coolify start|stop|restart).
+    default: op
+  coolify.admin:
+    description: Bind and unbind blocks, reload the configuration.
+    default: op
+    children:
+      coolify.view: true
+      coolify.logs: true
+      coolify.deploy: true
+      coolify.power: true
