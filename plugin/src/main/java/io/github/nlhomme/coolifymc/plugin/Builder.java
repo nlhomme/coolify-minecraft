@@ -65,8 +65,8 @@ public final class Builder {
         for (int slot = 0; slot < slots; slot++) {
             int x = spawn.getBlockX() + SPACING_X * (slot % PER_ROW);
             int z = spawn.getBlockZ() - 6 - SPACING_Z * (slot / PER_ROW);
-            // Old stacked panels went up by one block each, so clear a column of 3 + slots blocks.
-            for (int dy = 0; dy < 3 + slots; dy++) {
+            // Panels stacked by an older version sit 3 blocks above each other: clear 3 blocks per slot.
+            for (int dy = 0; dy < 3 + 3 * slots; dy++) {
                 for (int dx = 0; dx < 3; dx++) {
                     for (int dz = -1; dz <= 0; dz++) {
                         Block block = world.getBlockAt(x + dx, y + dy, z + dz);
