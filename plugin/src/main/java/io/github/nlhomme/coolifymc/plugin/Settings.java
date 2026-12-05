@@ -12,7 +12,8 @@ public record Settings(
         int chatLogLines,
         int bookLogLines,
         int bookMaxPages,
-        boolean tuneWorlds) {
+        boolean tuneWorlds,
+        boolean autoBuild) {
 
     public static Settings load(FileConfiguration c) {
         return new Settings(
@@ -24,6 +25,7 @@ public record Settings(
                 c.getInt("logs.chat-lines", 15),
                 c.getInt("logs.book-lines", 300),
                 Math.min(100, Math.max(1, c.getInt("logs.book-max-pages", 50))),
-                c.getBoolean("tune-worlds", true));
+                c.getBoolean("tune-worlds", true),
+                c.getBoolean("auto-build", true));
     }
 }

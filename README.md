@@ -43,7 +43,7 @@ Create a new resource from this repository with the **Docker Compose** build pac
 | Variable | Required | Value |
 |---|---|---|
 | `COOLIFY_TOKEN` | Yes | The token from step 2. Mark it as **secret** and lock it. |
-| `EULA` | Yes | `TRUE`, to accept the [Minecraft EULA](https://aka.ms/MinecraftEULA). The server does not start without it. |
+| `EULA` | Yes | `true`, to accept the [Minecraft EULA](https://aka.ms/MinecraftEULA). The server does not start without it. The image regenerates `/data/eula.txt` from this value at every start, so changing it and redeploying is enough. |
 | `OPS` | No | Your Minecraft username, so you are an operator (all `coolify.*` permissions by default). Comma-separated for several. |
 | `WHITELIST` | No | Usernames allowed to join, comma-separated. The whitelist is on by default (`ENABLE_WHITELIST=true`), so add yourself here. |
 | `COOLIFY_URL` | No | Default `http://coolify:8080`, Coolify's internal address. |
@@ -53,7 +53,7 @@ Create a new resource from this repository with the **Docker Compose** build pac
 
 ### 5. Connect to the Coolify network
 
-In the resource settings, enable **Connect to Predefined Network**. Without it, the server cannot resolve `coolify:8080` and the plugin logs `Coolify did not answer`.
+In the resource's **Advanced** section, under **Docker compose**, set **Predefined network** to **Connect to predefined network**, then redeploy. Without it, the server cannot resolve `coolify:8080` and the plugin logs `Coolify did not answer`.
 
 ### 6. Open the port
 
@@ -61,7 +61,17 @@ The compose file publishes the Minecraft port `25565/tcp` on the host. Minecraft
 
 ### 7. Build your control room
 
-Join the server, look at a block and bind it:
+Join the server. The plugin builds the control room by itself: for each Coolify resource that has no bound block, it builds a 3x3 panel in front of the world spawn (8 panels per row, rows going north) and binds every block of it:
+
+```
+ lamp    lamp    lamp        status lamps: lime, yellow, orange, red or gray
+ lever   sign    button      start/stop, name and status, redeploy
+ brick   lectern brick       logs
+```
+
+Walk north from the spawn to find them. The panels appear a few seconds after the first refresh, and every new Coolify resource gets one later. `/coolify build` builds the missing panels on demand (admin). Set `auto-build: false` in `config.yml` to turn this off.
+
+You can also bind your own blocks anywhere:
 
 ```
 /coolify list                 resources and their status
@@ -69,6 +79,20 @@ Join the server, look at a block and bind it:
 ```
 
 Resources are named by their Coolify name in lower case with spaces as dashes (tab completion lists them), or by UUID.
+
+### Env vars and repo files win at every start
+
+The `minecraft-data` volume survives redeploys, so the compose file makes the environment (and the files in `server/config/`) overwrite what the volume holds at each start:
+
+| File in the volume | Rebuilt from | How |
+|---|---|---|
+| `eula.txt` | `EULA` | The `Dockerfile` deletes it before the image starts, and the image writes it back. |
+| `server.properties` | The env vars (`MOTD`, `VERSION`, `MAX_PLAYERS`, ...) | The image's default (`OVERRIDE_SERVER_PROPERTIES=true`). |
+| `ops.json` | `OPS` | `EXISTING_OPS_FILE=SYNCHRONIZE`. The default merges, so a removed name would stay an operator. |
+| `whitelist.json` | `WHITELIST` | `EXISTING_WHITELIST_FILE=SYNCHRONIZE`, same reason. |
+| `bukkit.yml`, `config/paper-global.yml` | `server/config/` | `SYNC_SKIP_NEWER_IN_DESTINATION=false`. By default the image skips a file when the copy in the volume is newer, and Paper rewrites these files. |
+
+Not covered: the world, `plugins/CoolifyBridge/config.yml`, and any in-game change made outside these files.
 
 ## Server tuning
 
@@ -101,6 +125,7 @@ The container healthcheck is the image's own `mc-health`, which pings the server
 | `/coolify book <resource> [part]` | `coolify.logs` | Runtime logs as a book |
 | `/coolify deploy <resource> [force]` | `coolify.deploy` | Redeploy; `force` rebuilds without cache |
 | `/coolify start\|stop\|restart <resource>` | `coolify.power` | |
+| `/coolify build` | `coolify.admin` | Build a panel for every resource without a bound block |
 | `/coolify bind <resource>` | `coolify.admin` | Bind the block you look at |
 | `/coolify unbind`, `/coolify info` | `coolify.admin`, `coolify.view` | Remove or inspect the binding of the block you look at |
 | `/coolify reload` | `coolify.admin` | Reload `config.yml` and `bindings.yml` |
@@ -124,6 +149,7 @@ Clicking `[deploy]` in chat only fills in the command, so a redeploy always need
 | `logs.book-lines` | `300` | Runtime log lines fetched for a book |
 | `logs.book-max-pages` | `50` | Books keep the last pages (at most 100) |
 | `tune-worlds` | `true` | Set the quiet gamerules at start |
+| `auto-build` | `true` | Build a panel for every resource without a bound block. A resource whose bound blocks you all removed gets a new panel, so turn this off if you build your own. |
 
 Bindings are stored in `plugins/CoolifyBridge/bindings.yml`.
 

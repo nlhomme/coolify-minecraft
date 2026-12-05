@@ -29,3 +29,9 @@ logs:
 # On start, set gamerules for a quiet dashboard world in every loaded world: no mob spawning,
 # no weather, no day/night cycle (fixed at noon), no random ticks.
 tune-worlds: true
+
+# Build a control-room panel (lamps, lever, sign, button, lectern) for every Coolify resource
+# that has no bound block, in front of the world spawn. /coolify build does it on demand.
+# Set to false if you place and bind your own blocks: a resource whose bound blocks you all
+# removed gets a new panel on the next refresh.
+auto-build: true

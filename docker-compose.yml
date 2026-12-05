@@ -5,7 +5,7 @@ services:
     ports:
       - "25565:25565"
     environment:
-      # Coolify API, reached on Coolify's internal network ("Connect to Predefined Network").
+      # Coolify API, reached on Coolify's internal network (Advanced > Docker compose > Predefined network > "Connect to predefined network").
       - COOLIFY_TOKEN=${COOLIFY_TOKEN:?}
       - COOLIFY_URL=${COOLIFY_URL:-http://coolify:8080}
       # Paper server
@@ -20,6 +20,12 @@ services:
       # Copy server/config/ into the server directory: bukkit.yml turns the End off,
       # config/paper-global.yml turns the Nether off.
       - COPY_CONFIG_DEST=/data
+      # Make the env vars win over files already in the volume at every start: config files
+      # are overwritten even if the copy in /data is newer, and ops.json / whitelist.json
+      # are rebuilt from OPS / WHITELIST (the default only merges).
+      - SYNC_SKIP_NEWER_IN_DESTINATION=false
+      - EXISTING_OPS_FILE=SYNCHRONIZE
+      - EXISTING_WHITELIST_FILE=SYNCHRONIZE
       # Small footprint: about 1 vCPU and 2 GB of RAM.
       - INIT_MEMORY=512M
       - MAX_MEMORY=1G

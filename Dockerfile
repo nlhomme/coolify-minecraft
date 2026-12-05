@@ -11,3 +11,4 @@ RUN ./gradlew --no-daemon -q :plugin:jar
 FROM itzg/minecraft-server:java25
 COPY --from=build /src/plugin/build/libs/CoolifyBridge.jar /plugins/CoolifyBridge.jar
 COPY server/config/ /config/
+ENTRYPOINT ["sh", "-c", "rm -f /data/eula.txt; exec /image/scripts/start"]

@@ -33,6 +33,7 @@ public final class CoolifyBridgePlugin extends JavaPlugin {
     private BindingStore bindings;
     private Dashboard dashboard;
     private Actions actions;
+    private Builder builder;
     private BukkitTask pollTask;
     private final AtomicBoolean polling = new AtomicBoolean(false);
 
@@ -56,6 +57,7 @@ public final class CoolifyBridgePlugin extends JavaPlugin {
         bindings.load();
         dashboard = new Dashboard(bindings, cache);
         actions = new Actions(this);
+        builder = new Builder(this);
 
         PluginCommand command = getCommand("coolify");
         if (command != null) {
@@ -142,6 +144,9 @@ public final class CoolifyBridgePlugin extends JavaPlugin {
                     @SuppressWarnings("unchecked") List<Resource> list = (List<Resource>) pair[0];
                     @SuppressWarnings("unchecked") List<Deployment> deps = (List<Deployment>) pair[1];
                     cache.update(list, deps);
+                    if (settings.autoBuild()) {
+                        builder.buildMissing();
+                    }
                     dashboard.refreshAll();
                 }));
         for (StateCache.Tracked t : cache.tracked()) {
@@ -181,6 +186,10 @@ public final class CoolifyBridgePlugin extends JavaPlugin {
     static String describe(Throwable err) {
         Throwable cause = err instanceof CompletionException && err.getCause() != null ? err.getCause() : err;
         return cause instanceof CoolifyException ce ? ce.describe() : String.valueOf(cause);
+    }
+
+    public Builder builder() {
+        return builder;
     }
 
     public Settings settings() {

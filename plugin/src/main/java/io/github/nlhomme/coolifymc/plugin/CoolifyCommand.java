@@ -19,7 +19,7 @@ import java.util.Locale;
 public final class CoolifyCommand implements TabExecutor {
     private static final List<String> SUBCOMMANDS = List.of(
             "list", "logs", "book", "deployments", "deploylog", "deploy", "redeploy",
-            "start", "stop", "restart", "bind", "unbind", "info", "reload", "help");
+            "start", "stop", "restart", "bind", "build", "unbind", "info", "reload", "help");
 
     private final CoolifyBridgePlugin plugin;
 
@@ -49,6 +49,14 @@ public final class CoolifyCommand implements TabExecutor {
             case "stop" -> withResource(sender, args, r -> actions.power(sender, r, CoolifyClient.Action.STOP));
             case "restart" -> withResource(sender, args, r -> actions.power(sender, r, CoolifyClient.Action.RESTART));
             case "bind" -> bind(sender, args);
+            case "build" -> {
+                if (actions.check(sender, Actions.PERM_ADMIN)) {
+                    int n = plugin.cache().loaded() ? plugin.builder().buildMissing() : 0;
+                    sender.sendMessage(Actions.prefix().append(Component.text(n == 0
+                            ? "Nothing to build: every resource already has a bound block (or resources are not loaded yet)."
+                            : "Built " + n + " panel(s) in front of the spawn.", NamedTextColor.GREEN)));
+                }
+            }
             case "unbind" -> unbind(sender);
             case "info" -> info(sender);
             case "reload" -> {
@@ -146,6 +154,7 @@ public final class CoolifyCommand implements TabExecutor {
                 {"deploy <resource> [force]", "redeploy"},
                 {"start|stop|restart <resource>", "control a resource"},
                 {"bind <resource>", "bind the block you look at"},
+                {"build", "build a panel for each resource without a bound block"},
                 {"unbind | info", "remove or inspect the binding of the block you look at"},
                 {"reload", "reload config.yml and bindings.yml"},
         };
@@ -191,7 +200,7 @@ public final class CoolifyCommand implements TabExecutor {
         }
         if (args.length == 2) {
             String sub = args[0].toLowerCase(Locale.ROOT);
-            if (sub.equals("deploylog") || sub.equals("unbind") || sub.equals("info") || sub.equals("reload") || sub.equals("list")) {
+            if (sub.equals("deploylog") || sub.equals("unbind") || sub.equals("info") || sub.equals("reload") || sub.equals("build") || sub.equals("list")) {
                 return List.of();
             }
             return filter(plugin.cache().slugs(), args[1]);
