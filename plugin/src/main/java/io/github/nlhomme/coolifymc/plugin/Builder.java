@@ -48,6 +48,37 @@ public final class Builder {
         }
         return built;
     }
+    /**
+     * Removes every panel of the grid (blocks and bindings), then builds them again. Panels that an
+     * older version stacked on top of each other are removed too. Bound blocks outside the grid
+     * are left alone. Returns how many panels were built.
+     */
+    public int rebuild() {
+        World world = Bukkit.getWorlds().get(0);
+        Location spawn = world.getSpawnLocation();
+        int y = world.getHighestBlockYAt(spawn.getBlockX(), spawn.getBlockZ()) + 1;
+        java.util.Set<String> bound = new java.util.HashSet<>();
+        for (Binding b : plugin.bindings().all()) {
+            bound.add(b.resourceUuid());
+        }
+        int slots = Math.max(plugin.cache().resources().size(), bound.size());
+        for (int slot = 0; slot < slots; slot++) {
+            int x = spawn.getBlockX() + SPACING_X * (slot % PER_ROW);
+            int z = spawn.getBlockZ() - 6 - SPACING_Z * (slot / PER_ROW);
+            // Old stacked panels went up by one block each, so clear a column of 3 + slots blocks.
+            for (int dy = 0; dy < 3 + slots; dy++) {
+                for (int dx = 0; dx < 3; dx++) {
+                    for (int dz = -1; dz <= 0; dz++) {
+                        Block block = world.getBlockAt(x + dx, y + dy, z + dz);
+                        plugin.bindings().remove(block);
+                        block.setType(Material.AIR, false);
+                    }
+                }
+            }
+        }
+        return buildMissing();
+    }
+
     private boolean build(Resource r) {
         World world = Bukkit.getWorlds().get(0);
         Location spawn = world.getSpawnLocation();

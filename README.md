@@ -69,7 +69,7 @@ Join the server. The plugin builds the control room by itself: for each Coolify 
  brick   lectern brick       logs
 ```
 
-Walk north from the spawn to find them. The panels appear a few seconds after the first refresh, and every new Coolify resource gets one later. `/coolify build` builds the missing panels on demand (admin). Set `auto-build: false` in `config.yml` to turn this off.
+Walk north from the spawn to find them. The panels appear a few seconds after the first refresh, and every new Coolify resource gets one later. `/coolify build` builds the missing panels on demand and `/coolify rebuild` clears the whole grid and builds it again (admin). Set `auto-build: false` in `config.yml` to turn this off.
 
 You can also bind your own blocks anywhere:
 
@@ -126,6 +126,7 @@ The container healthcheck is the image's own `mc-health`, which pings the server
 | `/coolify deploy <resource> [force]` | `coolify.deploy` | Redeploy; `force` rebuilds without cache |
 | `/coolify start\|stop\|restart <resource>` | `coolify.power` | |
 | `/coolify build` | `coolify.admin` | Build a panel for every resource without a bound block |
+| `/coolify rebuild` | `coolify.admin` | Remove every panel of the grid in front of the spawn (blocks and bindings) and build them again. Bound blocks elsewhere are kept. |
 | `/coolify bind <resource>` | `coolify.admin` | Bind the block you look at |
 | `/coolify unbind`, `/coolify info` | `coolify.admin`, `coolify.view` | Remove or inspect the binding of the block you look at |
 | `/coolify reload` | `coolify.admin` | Reload `config.yml` and `bindings.yml` |

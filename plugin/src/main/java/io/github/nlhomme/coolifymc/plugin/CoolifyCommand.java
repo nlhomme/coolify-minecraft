@@ -19,7 +19,7 @@ import java.util.Locale;
 public final class CoolifyCommand implements TabExecutor {
     private static final List<String> SUBCOMMANDS = List.of(
             "list", "logs", "book", "deployments", "deploylog", "deploy", "redeploy",
-            "start", "stop", "restart", "bind", "build", "unbind", "info", "reload", "help");
+            "start", "stop", "restart", "bind", "build", "rebuild", "unbind", "info", "reload", "help");
 
     private final CoolifyBridgePlugin plugin;
 
@@ -55,6 +55,18 @@ public final class CoolifyCommand implements TabExecutor {
                     sender.sendMessage(Actions.prefix().append(Component.text(n == 0
                             ? "Nothing to build: every resource already has a bound block (or resources are not loaded yet)."
                             : "Built " + n + " panel(s) in front of the spawn.", NamedTextColor.GREEN)));
+                }
+            }
+            case "rebuild" -> {
+                if (actions.check(sender, Actions.PERM_ADMIN)) {
+                    if (!plugin.cache().loaded()) {
+                        sender.sendMessage(Actions.prefix().append(Component.text(
+                                "Coolify resources are not loaded yet.", NamedTextColor.RED)));
+                    } else {
+                        int n = plugin.builder().rebuild();
+                        sender.sendMessage(Actions.prefix().append(Component.text(
+                                "Removed the panels and built " + n + " new one(s).", NamedTextColor.GREEN)));
+                    }
                 }
             }
             case "unbind" -> unbind(sender);
@@ -155,6 +167,7 @@ public final class CoolifyCommand implements TabExecutor {
                 {"start|stop|restart <resource>", "control a resource"},
                 {"bind <resource>", "bind the block you look at"},
                 {"build", "build a panel for each resource without a bound block"},
+                {"rebuild", "remove all panels and build them again"},
                 {"unbind | info", "remove or inspect the binding of the block you look at"},
                 {"reload", "reload config.yml and bindings.yml"},
         };
@@ -200,7 +213,7 @@ public final class CoolifyCommand implements TabExecutor {
         }
         if (args.length == 2) {
             String sub = args[0].toLowerCase(Locale.ROOT);
-            if (sub.equals("deploylog") || sub.equals("unbind") || sub.equals("info") || sub.equals("reload") || sub.equals("build") || sub.equals("list")) {
+            if (sub.equals("deploylog") || sub.equals("unbind") || sub.equals("info") || sub.equals("reload") || sub.equals("build") || sub.equals("rebuild") || sub.equals("list")) {
                 return List.of();
             }
             return filter(plugin.cache().slugs(), args[1]);
