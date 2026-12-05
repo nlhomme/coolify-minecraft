@@ -61,7 +61,7 @@ The compose file publishes the Minecraft port `25565/tcp` on the host. Minecraft
 
 ### 7. Build your control room
 
-Join the server. The plugin builds the control room by itself: for each Coolify resource that has no bound block, it builds a 3x3 panel in front of the world spawn (8 panels per row, rows going north) and binds every block of it:
+Join the server. The plugin builds the control room by itself: for each Coolify resource that has no bound block, it builds a 3x3 panel in front of the world spawn (5 panels per row, rows going north) and binds every block of it:
 
 ```
  lamp    lamp    lamp        status lamps: lime, yellow, orange, red or gray

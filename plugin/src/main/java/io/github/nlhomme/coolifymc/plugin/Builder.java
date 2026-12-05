@@ -23,7 +23,7 @@ import java.util.List;
  * The panel faces south (+Z), against a back wall of stone bricks.
  */
 public final class Builder {
-    private static final int PER_ROW = 8;
+    private static final int PER_ROW = 5;
     private static final int SPACING_X = 4;
     private static final int SPACING_Z = 6;
     private final CoolifyBridgePlugin plugin;
@@ -51,10 +51,11 @@ public final class Builder {
     private boolean build(Resource r) {
         World world = Bukkit.getWorlds().get(0);
         Location spawn = world.getSpawnLocation();
+        // The ground at the spawn column, which no panel covers: the same height for every slot.
+        int y = world.getHighestBlockYAt(spawn.getBlockX(), spawn.getBlockZ()) + 1;
         for (int slot = 0; slot < 1000; slot++) {
             int x = spawn.getBlockX() + SPACING_X * (slot % PER_ROW);
             int z = spawn.getBlockZ() - 6 - SPACING_Z * (slot / PER_ROW);
-            int y = world.getHighestBlockYAt(x + 1, z) + 1;
             // A slot is free when its middle block is air and not bound.
             Block middle = world.getBlockAt(x + 1, y + 1, z);
             if (middle.getType() == Material.AIR && plugin.bindings().get(middle) == null) {
